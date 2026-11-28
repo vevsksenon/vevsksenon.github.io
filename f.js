@@ -46,6 +46,31 @@
   //   Lampa.Reguest = Wrapped;
   // }
 
+  var originProxy = 'http://2.56.123.213:8090/param/Origin=' + encodeURIComponent('https://cdnvideohub.com') + '/';
+
+  function withOrigin(url) {
+    return typeof url === 'string' && url.indexOf('https://plapi.cdnvideohub.com/') === 0 ? originProxy + url : url;
+  }
+
+  if (typeof Lampa.Reguest === 'function') {
+    var Reguest = Lampa.Reguest;
+    var ReguestWithOrigin = function () {
+      var req = new Reguest();
+      ['native', 'silent'].forEach(function (method) {
+        var orig = req[method];
+        if (typeof orig !== 'function') return;
+        req[method] = function (url) {
+          var args = Array.prototype.slice.call(arguments);
+          args[0] = withOrigin(url);
+          return orig.apply(req, args);
+        };
+      });
+      return req;
+    };
+    ReguestWithOrigin.prototype = Reguest.prototype;
+    Lampa.Reguest = ReguestWithOrigin;
+  }
+
   var script = document.createElement('script');
   script.src = 'https://nb557.github.io/plugins/online_mod.js';
   script.onload = function () {
