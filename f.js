@@ -45,7 +45,7 @@
     Lampa.Reguest = Wrapped;
   }
 
-  var originProxy = 'http://2.56.123.213:8090/param/Origin=' + encodeURIComponent('https://cdnvideohub.com') + '/';
+  var originProxy = proxy + 'param/Origin=' + encodeURIComponent('https://cdnvideohub.com') + '/';
 
   function withOrigin(url) {
     return typeof url === 'string' && url.indexOf('https://plapi.cdnvideohub.com/') === 0 ? originProxy + url : url;
