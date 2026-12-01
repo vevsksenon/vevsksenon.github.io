@@ -70,6 +70,35 @@
     Lampa.Reguest = ReguestWithOrigin;
   }
 
+  var filmixStream = /^https?:\/\/[^\/]+\/s\/[^\/]+\/.+\.mp4(\?|$)/i;
+
+  function streamThroughProxy(url) {
+    return typeof url === 'string' && url.indexOf(proxy) !== 0 && filmixStream.test(url) ? proxy + url : url;
+  }
+
+  function proxyStreams(item) {
+    if (!item || typeof item !== 'object') return;
+    item.url = streamThroughProxy(item.url);
+    if (item.quality && typeof item.quality === 'object') {
+      Object.keys(item.quality).forEach(function (name) {
+        item.quality[name] = streamThroughProxy(item.quality[name]);
+      });
+    }
+  }
+
+  if (Lampa.Player) {
+    ['play', 'playlist'].forEach(function (method) {
+      var orig = Lampa.Player[method];
+      if (typeof orig !== 'function') return;
+      Lampa.Player[method] = function (data) {
+        if (Array.isArray(data)) data.forEach(proxyStreams);
+        else proxyStreams(data);
+        if (data && Array.isArray(data.playlist)) data.playlist.forEach(proxyStreams);
+        return orig.apply(this, arguments);
+      };
+    });
+  }
+
   var script = document.createElement('script');
   script.src = 'https://nb557.github.io/plugins/online_mod.js';
   script.onload = function () {
