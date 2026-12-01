@@ -1,5 +1,5 @@
 (function () {
-  var proxy = 'http://192.168.68.102:8090/';
+  var proxy = 'http://2.56.123.213:8090/';
   var okhttp = 'okhttp/3.10.0';
   
   Lampa.Storage.set('online_mod_proxy_other', 'true');
